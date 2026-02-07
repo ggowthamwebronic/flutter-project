@@ -1,0 +1,430 @@
+// // services/auth_service.dart
+// import 'package:shared_preferences/shared_preferences.dart';
+// import 'package:http/http.dart' as http;
+// import 'dart:convert';
+
+// class AuthService {
+//   static const String _accessTokenKey = 'access_token';
+//   static const String _refreshTokenKey = 'refresh_token';
+//   static const String _accessTokenExpiryKey = 'access_token_expiry';
+//   static const String _usernameKey = 'username';
+//   static const String _passwordKey = 'password';
+//   static const String _environment = "demo";
+  
+//   static const String _baseUrl = ""; // Your base URL here
+
+//   // Token expiry buffer (5 minutes)
+//   static const int _tokenExpiryBuffer = 300;
+
+//   String? _fcmToken;
+//   String? get fcmToken => _fcmToken;
+
+//   // Singleton
+//   static final AuthService _instance = AuthService._internal();
+//   factory AuthService() => _instance;
+//   AuthService._internal();
+
+//   String? _accessToken;
+//   String? _refreshToken;
+//   DateTime? _accessTokenExpiry;
+//   String? _username;
+//   String? _password;
+
+//   bool get isLoggedIn => _accessToken != null;
+
+//   // Getters
+//   String? get accessToken => _accessToken;
+//   bool get isAccessTokenExpired => _isAccessTokenExpired;
+
+//   Future<void> setFcmToken(String token) async {
+//     _fcmToken = token;
+//     final prefs = await SharedPreferences.getInstance();
+//     await prefs.setString('fcm_token', token);
+//   }
+
+//   Future<void> loadFcmToken() async {
+//     final prefs = await SharedPreferences.getInstance();
+//     _fcmToken = prefs.getString('fcm_token');
+//   }
+
+//   // Initialize from preferences
+//   Future<void> init() async {
+//     print("📱 AuthService.init → Loading saved data...");
+//     final prefs = await SharedPreferences.getInstance();
+
+//     _accessToken = prefs.getString(_accessTokenKey);
+//     _refreshToken = prefs.getString(_refreshTokenKey);
+//     _username = prefs.getString(_usernameKey);
+//     _password = prefs.getString(_passwordKey);
+
+//     if (_accessToken != null) {
+//       final expiryString = prefs.getString(_accessTokenExpiryKey);
+//       if (expiryString != null) {
+//         _accessTokenExpiry = DateTime.parse(expiryString);
+//         print("⏰ Loaded expiry from storage: $_accessTokenExpiry");
+//       } else {
+//         _accessTokenExpiry = _parseTokenExpiry(_accessToken!);
+//         print("⏰ Parsed expiry from JWT: $_accessTokenExpiry");
+//       }
+//     }
+
+//     print("✅ Init complete. Logged in: $isLoggedIn");
+//     if (isLoggedIn) {
+//       print("   Access token: ${_accessToken != null}");
+//       print("   Refresh token: ${_refreshToken != null}");
+//       print("   Stored credentials: ${_username != null && _password != null}");
+//       print("   Token expiry: $_accessTokenExpiry");
+//       print("   Is expired: $_isAccessTokenExpired");
+//     }
+//   }
+
+//   // LOGIN API
+//   Future<bool> login(String username, String password, {bool rememberMe = false}) async {
+//     print("🔐 Login attempt → $username");
+//     try {
+//       final response = await http.post(
+//         Uri.parse("$_baseUrl/app/auth/login"),
+//         headers: {
+//           'Accept': 'application/json',
+//           'env': _environment,
+//           'Content-Type': 'application/json',
+//         },
+//         body: json.encode({
+//           'email': username,
+//           'password': password,
+//         }),
+//       );
+
+//       print("📡 Login response: ${response.statusCode}");
+
+//       if (response.statusCode == 200) {
+//         final data = json.decode(response.body);
+        
+//         // Extract tokens
+//         if (data['tokens'] != null) {
+//           final tokens = data['tokens'];
+//           _accessToken = tokens['access']?['token'];
+//           _refreshToken = tokens['refresh']?['token'];
+          
+//           if (tokens['access']?['expires'] != null) {
+//             final expiryString = tokens['access']['expires'];
+//             _accessTokenExpiry = DateTime.parse(expiryString);
+//           }
+//         } else {
+//           _accessToken = data['access_token'];
+//           _refreshToken = data['refresh_token'];
+          
+//           if (_accessToken != null) {
+//             _accessTokenExpiry = _parseTokenExpiry(_accessToken!);
+//           }
+//         }
+
+//         // Save tokens and credentials if rememberMe is true
+//         final prefs = await SharedPreferences.getInstance();
+//         if (rememberMe && _accessToken != null && _refreshToken != null) {
+//           print("💾 Saving tokens and credentials (rememberMe = true)");
+          
+//           _username = username;
+//           _password = password;
+          
+//           await prefs.setString(_accessTokenKey, _accessToken!);
+//           await prefs.setString(_refreshTokenKey, _refreshToken!);
+//           await prefs.setString(_usernameKey, username);
+//           await prefs.setString(_passwordKey, password);
+          
+//           if (_accessTokenExpiry != null) {
+//             await prefs.setString(_accessTokenExpiryKey, _accessTokenExpiry!.toIso8601String());
+//           }
+//         }
+
+//         print("✅ Login success");
+//         return _accessToken != null;
+//       } else {
+//         print("❌ Login failed → ${response.statusCode}: ${response.body}");
+//         return false;
+//       }
+//     } catch (e) {
+//       print("❌ Login error: $e");
+//       return false;
+//     }
+//   }
+
+//   // REFRESH TOKEN API
+//   Future<bool> refreshAccessToken() async {
+//     print("🔄 Refreshing access token...");
+    
+//     // Check if we have credentials to re-login
+//     if (_username == null || _password == null) {
+//       print("❌ No stored credentials for refresh");
+//       return false;
+//     }
+
+//     try {
+//       // Use refresh token API first if available
+//       if (_refreshToken != null) {
+//         print("🔑 Attempting refresh with refresh token");
+        
+//         final response = await http.post(
+//           Uri.parse("$_baseUrl/auth/refresh-tokens"),
+//           headers: {
+//             'Accept': 'application/json',
+//             'env': _environment,
+//             'Content-Type': 'application/json',
+//           },
+//           body: json.encode({
+//             'refreshToken': _refreshToken,
+//           }),
+//         );
+
+//         print("📡 Refresh response: ${response.statusCode}");
+
+//         if (response.statusCode == 200) {
+//           final data = json.decode(response.body);
+          
+//           // Update tokens
+//           if (data['tokens'] != null) {
+//             final tokens = data['tokens'];
+//             _accessToken = tokens['access']?['token'];
+//             _refreshToken = tokens['refresh']?['token'];
+            
+//             if (tokens['access']?['expires'] != null) {
+//               _accessTokenExpiry = DateTime.parse(tokens['access']['expires']);
+//             }
+//           } else {
+//             _accessToken = data['access_token'];
+//             _refreshToken = data['refresh_token'];
+            
+//             if (_accessToken != null) {
+//               _accessTokenExpiry = _parseTokenExpiry(_accessToken!);
+//             }
+//           }
+
+//           // Save new tokens
+//           final prefs = await SharedPreferences.getInstance();
+//           if (_accessToken != null) {
+//             await prefs.setString(_accessTokenKey, _accessToken!);
+//           }
+//           if (_refreshToken != null) {
+//             await prefs.setString(_refreshTokenKey, _refreshToken!);
+//           }
+//           if (_accessTokenExpiry != null) {
+//             await prefs.setString(_accessTokenExpiryKey, _accessTokenExpiry!.toIso8601String());
+//           }
+
+//           print("✅ Token refreshed successfully");
+//           return true;
+//         }
+//       }
+
+//       // If refresh token failed or not available, re-login with credentials
+//       print("🔑 Refresh token failed, attempting re-login with stored credentials");
+//       return await login(_username!, _password!, rememberMe: true);
+
+//     } catch (e) {
+//       print("❌ Refresh error: $e");
+      
+//       // Try re-login as fallback
+//       try {
+//         print("🔑 Attempting fallback re-login");
+//         return await login(_username!, _password!, rememberMe: true);
+//       } catch (e2) {
+//         print("❌ Fallback re-login failed: $e2");
+//         return false;
+//       }
+//     }
+//   }
+
+//   // Parse JWT expiry
+//   DateTime? _parseTokenExpiry(String token) {
+//     try {
+//       final parts = token.split('.');
+//       if (parts.length != 3) return null;
+
+//       var payload = parts[1];
+      
+//       while (payload.length % 4 != 0) {
+//         payload += '=';
+//       }
+      
+//       payload = payload.replaceAll('-', '+').replaceAll('_', '/');
+      
+//       final decodedBytes = base64.decode(payload);
+//       final decodedPayload = utf8.decode(decodedBytes);
+//       final payloadMap = json.decode(decodedPayload);
+
+//       if (payloadMap['exp'] != null) {
+//         final expiryTimestamp = payloadMap['exp'] as int;
+//         return DateTime.fromMillisecondsSinceEpoch(expiryTimestamp * 1000);
+//       }
+//     } catch (e) {
+//       print("❌ Error parsing token expiry: $e");
+//     }
+//     return null;
+//   }
+
+//   bool get _isAccessTokenExpired {
+//     if (_accessTokenExpiry == null || _accessToken == null) {
+//       return true;
+//     }
+
+//     final now = DateTime.now();
+//     final isExpired = now.add(Duration(seconds: _tokenExpiryBuffer)).isAfter(_accessTokenExpiry!);
+
+//     return isExpired;
+//   }
+
+//   // Clear tokens and credentials
+//   Future<void> _clearTokens() async {
+//     print("🗑️ Clearing all tokens and credentials...");
+//     _accessToken = null;
+//     _refreshToken = null;
+//     _accessTokenExpiry = null;
+//     _username = null;
+//     _password = null;
+
+//     final prefs = await SharedPreferences.getInstance();
+//     await prefs.remove(_accessTokenKey);
+//     await prefs.remove(_refreshTokenKey);
+//     await prefs.remove(_accessTokenExpiryKey);
+//     await prefs.remove(_usernameKey);
+//     await prefs.remove(_passwordKey);
+//   }
+
+//   // Logout - User manually logs out
+//   Future<void> logout() async {
+//     print("👋 Logging out...");
+//     try {
+//       if (_accessToken != null) {
+//         await http.post(
+//           Uri.parse("$_baseUrl/app/auth/logout"),
+//           headers: {
+//             'Accept': 'application/json',
+//             'Authorization': 'Bearer $_accessToken',
+//             'Content-Type': 'application/json',
+//             'env': _environment,
+//           },
+//         );
+//       }
+//     } catch (e) {
+//       print("❌ Logout error: $e");
+//     }
+
+//     await _clearTokens();
+//     print("✅ Logout complete");
+//   }
+// }
+
+
+
+
+// Update these methods in your HomeScreen class:
+
+String _getFilterTitle() {
+  switch (_filterMode) {
+    case FilterMode.all:
+      if (_deviceFilterMode == DeviceFilterMode.active) return 'All Stores - Active Devices';
+      if (_deviceFilterMode == DeviceFilterMode.inactive) return 'All Stores - Inactive Devices';
+      return 'All Stores';
+    case FilterMode.open:
+      if (_deviceFilterMode == DeviceFilterMode.active) return 'Open Stores - Active Devices';
+      if (_deviceFilterMode == DeviceFilterMode.inactive) return 'Open Stores - Inactive Devices';
+      return 'Open Stores';
+    case FilterMode.openActive:
+      return 'Open Stores - Active Devices';
+    case FilterMode.openInactive:
+      return 'Open Stores - Inactive Devices';
+    case FilterMode.preparation:
+      if (_deviceFilterMode == DeviceFilterMode.active) return 'Preparation Stores - Active Devices';
+      if (_deviceFilterMode == DeviceFilterMode.inactive) return 'Preparation Stores - Inactive Devices';
+      return 'Preparation Stores';
+    case FilterMode.closed:
+      if (_deviceFilterMode == DeviceFilterMode.active) return 'Closed Stores - Active Devices';
+      if (_deviceFilterMode == DeviceFilterMode.inactive) return 'Closed Stores - Inactive Devices';
+      return 'Closed Stores';
+  }
+}
+
+// Store count calculation methods
+int _getTotalCountForFilter() {
+  switch (_filterMode) {
+    case FilterMode.all:
+      return _stores.length;
+    case FilterMode.open:
+      return _stores.where((store) => store.status == StoreStatus.open).length;
+    case FilterMode.openActive:
+      return _stores
+          .where((store) => store.status == StoreStatus.open && _hasMainDevicesActive(store))
+          .length;
+    case FilterMode.openInactive:
+      return _stores
+          .where((store) => store.status == StoreStatus.open && _hasMainDevicesInactive(store))
+          .length;
+    case FilterMode.preparation:
+      return _stores.where((store) => store.status == StoreStatus.preparation).length;
+    case FilterMode.closed:
+      return _stores.where((store) => store.status == StoreStatus.closed).length;
+  }
+}
+
+int _getActiveCountForFilter() {
+  switch (_filterMode) {
+    case FilterMode.all:
+      return _stores.where((store) => _hasMainDevicesActive(store)).length;
+    case FilterMode.open:
+      return _stores
+          .where((store) => store.status == StoreStatus.open && _hasMainDevicesActive(store))
+          .length;
+    case FilterMode.openActive:
+      return _stores
+          .where((store) => store.status == StoreStatus.open && _hasMainDevicesActive(store))
+          .length;
+    case FilterMode.openInactive:
+      return 0; // Inactive filter shows no active stores
+    case FilterMode.preparation:
+      return _stores
+          .where((store) => store.status == StoreStatus.preparation && _hasMainDevicesActive(store))
+          .length;
+    case FilterMode.closed:
+      return _stores
+          .where((store) => store.status == StoreStatus.closed && _hasMainDevicesActive(store))
+          .length;
+  }
+}
+
+int _getInactiveCountForFilter() {
+  switch (_filterMode) {
+    case FilterMode.all:
+      return _stores.where((store) => _hasMainDevicesInactive(store)).length;
+    case FilterMode.open:
+      return _stores
+          .where((store) => store.status == StoreStatus.open && _hasMainDevicesInactive(store))
+          .length;
+    case FilterMode.openActive:
+      return 0; // Active filter shows no inactive stores
+    case FilterMode.openInactive:
+      return _stores
+          .where((store) => store.status == StoreStatus.open && _hasMainDevicesInactive(store))
+          .length;
+    case FilterMode.preparation:
+      return _stores
+          .where((store) => store.status == StoreStatus.preparation && _hasMainDevicesInactive(store))
+          .length;
+    case FilterMode.closed:
+      return _stores
+          .where((store) => store.status == StoreStatus.closed && _hasMainDevicesInactive(store))
+          .length;
+  }
+}
+
+// Update StatsHeader usage:
+StatsHeader(
+  title: _getFilterTitle(),
+  totalStores: _getTotalCountForFilter(),  // Changed to use calculated count
+  activeStores: _getActiveCountForFilter(),
+  inactiveStores: _getInactiveCountForFilter(),
+  onSort: _showSortOptions,
+  isAtoZ: _sortMode == SortMode.aToZ,
+  onSortToggle: _toggleSort,
+  onFilterTap: _showFilterOptions,
+  onStatCardTap: _handleStatCardTap,
+),

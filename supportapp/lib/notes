@@ -1,0 +1,2421 @@
+// // // // {id:
+// // // // guhgbf5566, user_id:55djkn4=, name: 34dhhdhim , shop_admin_email:
+// // // // , location: {lat: , lon: }, address: 45555,
+// // // // contact_no:78954, kontor_server:8952, status: open, environment:     
+// // // // demo, orgnumber: 125354, paymentMethod: {}, searchText: 34dhhdhim, tawShop: 1, shop_img: , receiptNote: , receiptPrefix: , pkg: {id: 8795i89, title:  7895, total_users: 10, modules: [dashboard, inventory, pricetag, vendingMachine, customers, statistics, settings]},   
+// // // // settings: {receipt: 1, swish: 1, card: 1}, created: 2024-05-29T10:43:57.229Z, updated: 2025-08-18T07:49:06.304Z},
+
+
+
+// // // // {status: open, id: hhrgeur8h88b8uuuhbg8dbu8b8hb8h8, name: demo store  , address: 54bhnvjuyrbodhjivyenhyx kljheebnjdgg , allDeviceStatus: active, dcStatus: active, smStatus: active, bsStatus: active, tvStatus: active, sfStatus: active, }
+
+
+
+
+// // // // // KEY FIXES FOR home_screen.dart
+
+// // // // // 1. ADD THIS IMPORT AT THE TOP
+// // // // import 'dart:convert';
+
+// // // // // 2. REMOVE DUPLICATE initState - Keep only this one:
+// // // // @override
+// // // // void initState() {
+// // // //   super.initState();
+// // // //   _refreshController = AnimationController(
+// // // //     duration: const Duration(milliseconds: 800),
+// // // //     vsync: this,
+// // // //   );
+// // // //   _listController = AnimationController(
+// // // //     duration: const Duration(milliseconds: 600),
+// // // //     vsync: this,
+// // // //   );
+  
+// // // //   // ONLY call ONE loading method
+// // // //   _loadStoresProgressively();  // NOT _loadStores()
+// // // // }
+
+// // // // // 3. REMOVE DUPLICATE build() method - Keep only this one:
+// // // // @override
+// // // // Widget build(BuildContext context) {
+// // // //   return Scaffold(
+// // // //     key: _scaffoldKey,
+// // // //     backgroundColor: Colors.grey[100],
+// // // //     body: Stack(
+// // // //       children: [
+// // // //         SafeArea(
+// // // //           child: Column(
+// // // //             children: [
+// // // //               _buildAppBar(),
+              
+// // // //               // Show progress when loading
+// // // //               if (_isLoading && _totalStoresToLoad > 0)
+// // // //                 _buildLoadingProgress(),
+              
+// // // //               StatsHeader(
+// // // //                 title: _getFilterTitle(),
+// // // //                 totalStores: _totalStores,
+// // // //                 activeStores: _activeStores,
+// // // //                 inactiveStores: _inactiveStores,
+// // // //                 onSort: () => _showSortOptions(),
+// // // //                 isAtoZ: _sortMode == SortMode.aToZ,
+// // // //                 onSortToggle: _toggleSort,
+// // // //                 onFilterTap: _showFilterOptions,
+// // // //                 onStatCardTap: _handleStatCardTap,
+// // // //               ),
+// // // //               Expanded(
+// // // //                 child: _buildContent(),  // Simplified
+// // // //               ),
+// // // //             ],
+// // // //           ),
+// // // //         ),
+// // // //         const FloatingChatWidget(),
+// // // //       ],
+// // // //     ),
+// // // //   );
+// // // // }
+
+// // // // // 4. UPDATE _buildContent to handle loading state:
+// // // // Widget _buildContent() {
+// // // //   // Show loader if loading and no stores yet
+// // // //   if (_isLoading && _filteredStores.isEmpty) {
+// // // //     return _buildLoader();
+// // // //   }
+  
+// // // //   // Show empty state if not loading and no stores
+// // // //   if (_filteredStores.isEmpty && !_isLoading) {
+// // // //     return _buildEmptyState();
+// // // //   }
+  
+// // // //   // Otherwise show stores
+// // // //   switch (_viewMode) {
+// // // //     case ViewMode.grid:
+// // // //       return _buildGridView();
+// // // //     case ViewMode.list:
+// // // //       return _buildListView();
+// // // //     case ViewMode.quick:
+// // // //       return _buildQuickView();
+// // // //   }
+// // // // }
+
+// // // // // 5. FIX LinearProgressIndicator (remove borderRadius):
+// // // // Widget _buildLoadingProgress() {
+// // // //   final progress = _totalStoresToLoad > 0 
+// // // //       ? _storesLoadedCount / _totalStoresToLoad 
+// // // //       : 0.0;
+  
+// // // //   return Container(
+// // // //     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+// // // //     color: Colors.white,
+// // // //     child: Column(
+// // // //       children: [
+// // // //         Row(
+// // // //           children: [
+// // // //             Expanded(
+// // // //               child: ClipRRect(  // Wrap with ClipRRect
+// // // //                 borderRadius: BorderRadius.circular(4),
+// // // //                 child: LinearProgressIndicator(
+// // // //                   value: progress,
+// // // //                   backgroundColor: Colors.grey[200],
+// // // //                   valueColor: const AlwaysStoppedAnimation<Color>(Colors.green),
+// // // //                   minHeight: 8,
+// // // //                   // REMOVE borderRadius from here
+// // // //                 ),
+// // // //               ),
+// // // //             ),
+// // // //             const SizedBox(width: 12),
+// // // //             Text(
+// // // //               '$_storesLoadedCount/$_totalStoresToLoad',
+// // // //               style: const TextStyle(
+// // // //                 fontSize: 14,
+// // // //                 fontWeight: FontWeight.bold,
+// // // //               ),
+// // // //             ),
+// // // //           ],
+// // // //         ),
+// // // //         const SizedBox(height: 8),
+// // // //         Text(
+// // // //           'Loading stores...',
+// // // //           style: TextStyle(
+// // // //             fontSize: 12,
+// // // //             color: Colors.grey[600],
+// // // //           ),
+// // // //         ),
+// // // //       ],
+// // // //     ),
+// // // //   );
+// // // // }
+
+// // // // // 6. REMOVE the old _loadStores() method completely
+// // // // // Keep ONLY _loadStoresProgressively()
+
+// // // // // 7. UPDATE refresh button in _buildAppBar:
+// // // // _buildIconButton(Icons.refresh, _loadStoresProgressively),  // Not _loadStores
+
+
+
+
+
+
+
+
+
+
+// // // // widgets/store_card.dart - WITH NOTIFICATION NAVIGATION
+
+// // // import 'package:flutter/material.dart';
+// // // import 'package:google_fonts/google_fonts.dart';
+// // // import '../models/store_model.dart';
+// // // import '../utils/app_theme.dart';
+// // // import '../screens/store_restart_screen.dart';
+// // // import '../screens/store_notifications_screen.dart';
+
+// // // class StoreCard extends StatelessWidget {
+// // //   final Store store;
+
+// // //   const StoreCard({super.key, required this.store});
+
+// // //   bool get _hasMainDeviceActive {
+// // //     return store.devices[DeviceType.dc] == DeviceStatus.active ||
+// // //            store.devices[DeviceType.sm] == DeviceStatus.active ||
+// // //            store.devices[DeviceType.tv] == DeviceStatus.active ||
+// // //            store.devices[DeviceType.pt] == DeviceStatus.active;
+// // //   }
+
+// // //   bool get _allMainDevicesInactive {
+// // //     return (store.devices[DeviceType.dc] == DeviceStatus.inactive ||
+// // //            store.devices[DeviceType.dc] == DeviceStatus.disabled) &&
+// // //            (store.devices[DeviceType.sm] == DeviceStatus.inactive ||
+// // //            store.devices[DeviceType.sm] == DeviceStatus.disabled) &&
+// // //            (store.devices[DeviceType.tv] == DeviceStatus.inactive ||
+// // //            store.devices[DeviceType.tv] == DeviceStatus.disabled) &&
+// // //            (store.devices[DeviceType.pt] == DeviceStatus.inactive ||
+// // //            store.devices[DeviceType.pt] == DeviceStatus.disabled);
+// // //   }
+
+// // //   Color get _cardBackgroundColor {
+// // //     if (store.allDeviceStatus != null) {
+// // //       final status = store.allDeviceStatus!.toLowerCase();
+// // //       if (status == 'active') {
+// // //         return Colors.lightGreen;
+// // //       } else if (status == 'inactive') {
+// // //         return Colors.redAccent;
+// // //       }
+// // //     }
+    
+// // //     if (_hasMainDeviceActive) {
+// // //       return Colors.lightGreen;
+// // //     } else if (_allMainDevicesInactive) {
+// // //       return Colors.redAccent;
+// // //     }
+    
+// // //     return Colors.grey;
+// // //   }
+
+// // //   Color get _borderColor {
+// // //     if (_hasMainDeviceActive) {
+// // //       return AppTheme.activeGreen.withOpacity(0.3);
+// // //     } else if (_allMainDevicesInactive) {
+// // //       return AppTheme.inactiveRed.withOpacity(0.3);
+// // //     } else {
+// // //       return Colors.grey.withOpacity(0.2);
+// // //     }
+// // //   }
+
+// // //   Color get _shadowColor {
+// // //     if (_hasMainDeviceActive) {
+// // //       return Colors.green;
+// // //     } else if (_allMainDevicesInactive) {
+// // //       return Colors.red;
+// // //     } else {
+// // //       return Colors.grey;
+// // //     }
+// // //   }
+
+// // //   @override
+// // //   Widget build(BuildContext context) {
+// // //     return Container(
+// // //       decoration: BoxDecoration(
+// // //         color: _cardBackgroundColor,
+// // //         borderRadius: BorderRadius.circular(16),
+// // //         border: Border.all(
+// // //           color: _borderColor,
+// // //           width: 2,
+// // //         ),
+// // //         boxShadow: [
+// // //           BoxShadow(
+// // //             color: _shadowColor,
+// // //             blurRadius: 8,
+// // //             offset: const Offset(0, 2),
+// // //           ),
+// // //         ],
+// // //       ),
+// // //       child: Material(
+// // //         color: Colors.transparent,
+// // //         child: InkWell(
+// // //           borderRadius: BorderRadius.circular(16),
+// // //           onTap: () {
+// // //             Navigator.push(
+// // //               context,
+// // //               MaterialPageRoute(
+// // //                 builder: (_) => StoreRestartScreen(store: store),
+// // //               ),
+// // //             );
+// // //           },
+// // //           child: Padding(
+// // //             padding: const EdgeInsets.all(12),
+// // //             child: Column(
+// // //               crossAxisAlignment: CrossAxisAlignment.start,
+// // //               children: [
+// // //                 _buildHeader(context),
+// // //                 const SizedBox(height: 8),
+// // //                 _buildAddress(),
+// // //                 const SizedBox(height: 12),
+// // //                 _buildDeviceGrid(),
+// // //               ],
+// // //             ),
+// // //           ),
+// // //         ),
+// // //       ),
+// // //     );
+// // //   }
+
+// // //   Widget _buildHeader(BuildContext context) {
+// // //     return Row(
+// // //       children: [
+// // //         Expanded(
+// // //           child: Text(
+// // //             store.name,
+// // //             style: GoogleFonts.bungee(
+// // //               color: Colors.black,
+// // //               fontWeight: FontWeight.w900,
+// // //               fontSize: 14,
+// // //               height: 1.2,
+// // //             ),
+// // //             maxLines: 2,
+// // //             overflow: TextOverflow.ellipsis,
+// // //           ),
+// // //         ),
+// // //         if (store.notificationCount > 0) ...[
+// // //           const SizedBox(width: 8),
+// // //           GestureDetector(
+// // //             onTap: () {
+// // //               // Navigate to notifications page for this specific store
+// // //               Navigator.push(
+// // //                 context,
+// // //                 MaterialPageRoute(
+// // //                   builder: (_) => StoreNotificationsScreen(store: store),
+// // //                 ),
+// // //               );
+// // //             },
+// // //             child: Container(
+// // //               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+// // //               decoration: BoxDecoration(
+// // //                 color: Colors.orange,
+// // //                 borderRadius: BorderRadius.circular(12),
+// // //               ),
+// // //               child: Row(
+// // //                 mainAxisSize: MainAxisSize.min,
+// // //                 children: [
+// // //                   const Icon(Icons.notifications, color: Colors.white, size: 14),
+// // //                   const SizedBox(width: 4),
+// // //                   Text(
+// // //                     store.notificationCount.toString(),
+// // //                     style: const TextStyle(
+// // //                       color: Colors.white,
+// // //                       fontSize: 12,
+// // //                       fontWeight: FontWeight.bold,
+// // //                     ),
+// // //                   ),
+// // //                 ],
+// // //               ),
+// // //             ),
+// // //           ),
+// // //         ],
+// // //       ],
+// // //     );
+// // //   }
+
+// // //   Widget _buildAddress() {
+// // //     return Text(
+// // //       store.address,
+// // //       style: GoogleFonts.aBeeZee(
+// // //         color: Colors.black,
+// // //         fontSize: 13,
+// // //         height: 1.4,
+// // //         fontWeight: FontWeight.w700,
+// // //       ),
+// // //       maxLines: 1,
+// // //       overflow: TextOverflow.ellipsis,
+// // //     );
+// // //   }
+
+// // //   Widget _buildDeviceGrid() {
+// // //     return Column(
+// // //       children: [
+// // //         Row(
+// // //           children: [
+// // //             _buildDeviceItem(DeviceType.dc, store.devices[DeviceType.dc]),
+// // //             const SizedBox(width: 6),
+// // //             _buildDeviceItem(DeviceType.sm, store.devices[DeviceType.sm]),
+// // //             const SizedBox(width: 6),
+// // //             _buildDeviceItem(DeviceType.pt, store.devices[DeviceType.pt]),
+// // //             const SizedBox(width: 6),
+// // //             _buildDeviceItem(DeviceType.tv, store.devices[DeviceType.tv]),
+// // //           ],
+// // //         ),
+// // //         const SizedBox(height: 6),
+// // //         Row(
+// // //           children: [
+// // //             _buildDeviceItem(DeviceType.sf, store.devices[DeviceType.sf]),
+// // //             const SizedBox(width: 6),
+// // //             _buildDeviceItem(DeviceType.vm, store.devices[DeviceType.vm]),
+// // //             const SizedBox(width: 6),
+// // //             _buildDeviceItem(DeviceType.rt, store.devices[DeviceType.rt]),
+// // //             const SizedBox(width: 6),
+// // //             _buildDeviceItem(DeviceType.cam, store.devices[DeviceType.cam]),
+// // //           ],
+// // //         ),
+// // //       ],
+// // //     );
+// // //   }
+
+// // //   Widget _buildDeviceItem(DeviceType type, DeviceStatus? status) {
+// // //     final deviceStatus = status ?? DeviceStatus.disabled;
+
+// // //     Color bgColor;
+// // //     Color iconColor;
+// // //     Color textColor;
+
+// // //     if (deviceStatus == DeviceStatus.active) {
+// // //       bgColor = Colors.green.shade100;
+// // //       iconColor = Colors.green.shade700;
+// // //       textColor = Colors.green.shade900;
+// // //     } else if (deviceStatus == DeviceStatus.inactive) {
+// // //       bgColor = Colors.red.shade100;
+// // //       iconColor = Colors.red.shade700;
+// // //       textColor = Colors.red.shade900;
+// // //     } else {
+// // //       bgColor = Colors.grey.shade200;
+// // //       iconColor = Colors.grey.shade500;
+// // //       textColor = Colors.grey.shade600;
+// // //     }
+
+// // //     return Expanded(
+// // //       child: Container(
+// // //         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+// // //         decoration: BoxDecoration(
+// // //           color: bgColor,
+// // //           borderRadius: BorderRadius.circular(8),
+// // //           border: Border.all(color: iconColor.withOpacity(0.2), width: 1),
+// // //         ),
+// // //         child: Column(
+// // //           mainAxisSize: MainAxisSize.min,
+// // //           children: [
+// // //             Icon(_getDeviceIcon(type), size: 18, color: iconColor),
+// // //             const SizedBox(height: 4),
+// // //             Text(
+// // //               type.name.toUpperCase(),
+// // //               style: TextStyle(
+// // //                 fontSize: 9,
+// // //                 fontWeight: FontWeight.bold,
+// // //                 color: textColor,
+// // //                 height: 1.0,
+// // //               ),
+// // //             ),
+// // //           ],
+// // //         ),
+// // //       ),
+// // //     );
+// // //   }
+
+// // //   IconData _getDeviceIcon(DeviceType type) {
+// // //     switch (type) {
+// // //       case DeviceType.dc:
+// // //         return Icons.door_front_door;
+// // //       case DeviceType.sm:
+// // //         return Icons.shopping_cart;
+// // //       case DeviceType.pt:
+// // //         return Icons.print;
+// // //       case DeviceType.tv:
+// // //         return Icons.tv;
+// // //       case DeviceType.sf:
+// // //         return Icons.storefront;
+// // //       case DeviceType.vm:
+// // //         return Icons.local_drink;
+// // //       case DeviceType.rt:
+// // //         return Icons.router;
+// // //       case DeviceType.cam:
+// // //         return Icons.videocam;
+// // //     }
+// // //   }
+// // // }
+
+
+// // // screens/home_screen.dart - UPDATED WITH CORRECT COUNTS
+
+// // import 'dart:convert';
+// // import 'package:flutter/material.dart';
+// // import 'package:flutter/services.dart';
+// // import 'package:supportapp/screens/login_screen.dart';
+// // import 'package:supportapp/services/api_services.dart';
+// // import 'package:supportapp/services/auth_service.dart';
+// // import 'package:supportapp/widgets/stats_header.dart';
+// // import 'package:supportapp/widgets/store_list_item.dart';
+// // import 'package:supportapp/widgets/floating_chat_widget.dart';
+// // import '../models/store_model.dart';
+// // import '../utils/app_theme.dart';
+// // import '../widgets/store_card.dart';
+// // import 'notifications_screen.dart';
+
+// // enum ViewMode { grid, list, quick }
+// // enum FilterMode { all, open, preparation, closed }
+// // enum DeviceFilterMode { all, active, inactive }
+// // enum SortMode { aToZ, zToA }
+
+// // class HomeScreen extends StatefulWidget {
+// //   const HomeScreen({super.key});
+
+// //   @override
+// //   State<HomeScreen> createState() => _HomeScreenState();
+// // }
+
+// // class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
+// //   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+// //   final ApiService _apiService = ApiService();
+// //   final AuthService _authService = AuthService();
+  
+// //   List<Store> _stores = [];
+// //   List<Store> _filteredStores = [];
+// //   ViewMode _viewMode = ViewMode.grid;
+// //   FilterMode _filterMode = FilterMode.open;
+// //   DeviceFilterMode _deviceFilterMode = DeviceFilterMode.all;
+// //   SortMode _sortMode = SortMode.aToZ;
+// //   bool _isLoading = true;
+// //   String _searchQuery = '';
+  
+// //   int _totalStoresToLoad = 0;
+// //   int _storesLoadedCount = 0;
+  
+// //   late AnimationController _refreshController;
+// //   late AnimationController _listController;
+
+// //   @override
+// //   void initState() {
+// //     super.initState();
+// //     _refreshController = AnimationController(
+// //       duration: const Duration(milliseconds: 800),
+// //       vsync: this,
+// //     );
+// //     _listController = AnimationController(
+// //       duration: const Duration(milliseconds: 600),
+// //       vsync: this,
+// //     );
+    
+// //     _loadStoresProgressively();
+// //   }
+
+// //   @override
+// //   void dispose() {
+// //     _refreshController.dispose();
+// //     _listController.dispose();
+// //     super.dispose();
+// //   }
+
+// //   Future<void> _loadStoresProgressively() async {
+// //     setState(() {
+// //       _isLoading = true;
+// //       _stores.clear();
+// //       _filteredStores.clear();
+// //       _storesLoadedCount = 0;
+// //       _totalStoresToLoad = 0;
+// //     });
+// //     _refreshController.forward(from: 0);
+    
+// //     try {
+// //       await for (final store in _apiService.fetchStoresProgressively()) {
+// //         if (!mounted) break;
+        
+// //         setState(() {
+// //           _stores.add(store);
+// //           _storesLoadedCount++;
+// //           _totalStoresToLoad = _storesLoadedCount;
+// //           _applyFilter();
+// //         });
+// //       }
+      
+// //       setState(() => _isLoading = false);
+// //       _listController.forward(from: 0);
+      
+// //     } catch (e) {
+// //       print('❌ Error loading stores: $e');
+      
+// //       if (mounted) {
+// //         ScaffoldMessenger.of(context).showSnackBar(
+// //           SnackBar(
+// //             content: Text('Failed to load stores: $e'),
+// //             backgroundColor: Colors.red,
+// //             duration: const Duration(seconds: 3),
+// //           ),
+// //         );
+// //       }
+      
+// //       setState(() => _isLoading = false);
+// //     }
+// //   }
+
+// //   void _applyFilter() {
+// //     List<Store> tempStores;
+    
+// //     // Apply main filter first
+// //     switch (_filterMode) {
+// //       case FilterMode.all:
+// //         tempStores = _stores;
+// //         break;
+// //       case FilterMode.open:
+// //         tempStores = _stores.where((s) => s.status == StoreStatus.open).toList();
+// //         break;
+// //       case FilterMode.preparation:
+// //         tempStores = _stores.where((s) => s.status == StoreStatus.preparation).toList();
+// //         break;
+// //       case FilterMode.closed:
+// //         tempStores = _stores.where((s) => s.status == StoreStatus.closed).toList();
+// //         break;
+// //     }
+    
+// //     // Apply device filter
+// //     switch (_deviceFilterMode) {
+// //       case DeviceFilterMode.all:
+// //         _filteredStores = tempStores;
+// //         break;
+// //       case DeviceFilterMode.active:
+// //         _filteredStores = tempStores.where((s) => _hasDevicesActive(s)).toList();
+// //         break;
+// //       case DeviceFilterMode.inactive:
+// //         _filteredStores = tempStores.where((s) => _hasDevicesInactive(s)).toList();
+// //         break;
+// //     }
+    
+// //     // Apply search
+// //     if (_searchQuery.isNotEmpty) {
+// //       _filteredStores = _filteredStores.where((s) => 
+// //         s.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+// //         s.address.toLowerCase().contains(_searchQuery.toLowerCase())
+// //       ).toList();
+// //     }
+    
+// //     _applySort();
+// //   }
+
+// //   bool _hasDevicesActive(Store store) {
+// //     if (store.allDeviceStatus != null) {
+// //       return store.allDeviceStatus!.toLowerCase() == 'active';
+// //     }
+// //     return store.devices.values.any((status) => status == DeviceStatus.active);
+// //   }
+
+// //   bool _hasDevicesInactive(Store store) {
+// //     if (store.allDeviceStatus != null) {
+// //       return store.allDeviceStatus!.toLowerCase() == 'inactive';
+// //     }
+// //     return store.devices.values.any((status) => status == DeviceStatus.inactive);
+// //   }
+
+// //   void _applySort() {
+// //     if (_sortMode == SortMode.aToZ) {
+// //       _filteredStores.sort((a, b) => a.name.compareTo(b.name));
+// //     } else {
+// //       _filteredStores.sort((a, b) => b.name.compareTo(a.name));
+// //     }
+// //   }
+
+// //   void _changeFilter(FilterMode mode, DeviceFilterMode deviceMode) {
+// //     setState(() {
+// //       _filterMode = mode;
+// //       _deviceFilterMode = deviceMode;
+// //       _applyFilter();
+// //     });
+// //     Navigator.pop(context);
+// //   }
+
+// //   void _handleStatCardTap(String cardType) {
+// //     setState(() {
+// //       if (cardType == 'total') {
+// //         // Keep current main filter, show all devices
+// //         _deviceFilterMode = DeviceFilterMode.all;
+// //       } else if (cardType == 'active') {
+// //         // Keep current main filter, show only active devices
+// //         _deviceFilterMode = DeviceFilterMode.active;
+// //       } else if (cardType == 'inactive') {
+// //         // Keep current main filter, show only inactive devices
+// //         _deviceFilterMode = DeviceFilterMode.inactive;
+// //       }
+// //       _applyFilter();
+// //     });
+// //   }
+
+// //   void _toggleSort() {
+// //     setState(() {
+// //       _sortMode = _sortMode == SortMode.aToZ ? SortMode.zToA : SortMode.aToZ;
+// //       _applySort();
+// //     });
+// //   }
+
+// //   // FIXED COUNTS - Calculate from filtered stores
+// //   int get _totalStores => _filteredStores.length;
+  
+// //   int get _activeStores {
+// //     return _filteredStores.where((store) => _hasDevicesActive(store)).length;
+// //   }
+  
+// //   int get _inactiveStores {
+// //     return _filteredStores.where((store) => _hasDevicesInactive(store)).length;
+// //   }
+
+// //   String _getFilterTitle() {
+// //     String mainFilter;
+// //     switch (_filterMode) {
+// //       case FilterMode.all:
+// //         mainFilter = 'All Stores';
+// //         break;
+// //       case FilterMode.open:
+// //         mainFilter = 'Open Stores';
+// //         break;
+// //       case FilterMode.preparation:
+// //         mainFilter = 'Preparation Stores';
+// //         break;
+// //       case FilterMode.closed:
+// //         mainFilter = 'Closed Stores';
+// //         break;
+// //     }
+    
+// //     if (_deviceFilterMode == DeviceFilterMode.active) {
+// //       return '$mainFilter - Active Devices';
+// //     } else if (_deviceFilterMode == DeviceFilterMode.inactive) {
+// //       return '$mainFilter - Inactive Devices';
+// //     }
+    
+// //     return mainFilter;
+// //   }
+
+// //   @override
+// //   Widget build(BuildContext context) {
+// //     return Scaffold(
+// //       key: _scaffoldKey,
+// //       backgroundColor: Colors.grey[100],
+// //       body: Stack(
+// //         children: [
+// //           SafeArea(
+// //             child: Column(
+// //               children: [
+// //                 _buildAppBar(),
+                
+// //                 if (_isLoading && _totalStoresToLoad > 0)
+// //                   _buildLoadingProgress(),
+                
+// //                 StatsHeader(
+// //                   title: _getFilterTitle(),
+// //                   totalStores: _totalStores,
+// //                   activeStores: _activeStores,
+// //                   inactiveStores: _inactiveStores,
+// //                   onSort: () => _showSortOptions(),
+// //                   isAtoZ: _sortMode == SortMode.aToZ,
+// //                   onSortToggle: _toggleSort,
+// //                   onFilterTap: _showFilterOptions,
+// //                   onStatCardTap: _handleStatCardTap,
+// //                 ),
+// //                 Expanded(
+// //                   child: _buildContent(),
+// //                 ),
+// //               ],
+// //             ),
+// //           ),
+// //           const FloatingChatWidget(),
+// //         ],
+// //       ),
+// //     );
+// //   }
+
+// //   Widget _buildLoadingProgress() {
+// //     final progress = _totalStoresToLoad > 0 
+// //         ? _storesLoadedCount / _totalStoresToLoad 
+// //         : 0.0;
+    
+// //     return Container(
+// //       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+// //       color: Colors.white,
+// //       child: Column(
+// //         children: [
+// //           Row(
+// //             children: [
+// //               Expanded(
+// //                 child: ClipRRect(
+// //                   borderRadius: BorderRadius.circular(4),
+// //                   child: LinearProgressIndicator(
+// //                     value: progress,
+// //                     backgroundColor: Colors.grey[200],
+// //                     valueColor: const AlwaysStoppedAnimation<Color>(Colors.green),
+// //                     minHeight: 8,
+// //                   ),
+// //                 ),
+// //               ),
+// //               const SizedBox(width: 12),
+// //               Text(
+// //                 '$_storesLoadedCount/$_totalStoresToLoad',
+// //                 style: const TextStyle(
+// //                   fontSize: 14,
+// //                   fontWeight: FontWeight.bold,
+// //                 ),
+// //               ),
+// //             ],
+// //           ),
+// //           const SizedBox(height: 8),
+// //           Text(
+// //             'Loading stores...',
+// //             style: TextStyle(
+// //               fontSize: 12,
+// //               color: Colors.grey[600],
+// //             ),
+// //           ),
+// //         ],
+// //       ),
+// //     );
+// //   }
+
+// //   Widget _buildContent() {
+// //     if (_isLoading && _filteredStores.isEmpty) {
+// //       return const Center(child: CircularProgressIndicator());
+// //     }
+    
+// //     if (_filteredStores.isEmpty && !_isLoading) {
+// //       return const Center(
+// //         child: Text(
+// //           'No Matching Store!!!',
+// //           style: TextStyle(fontSize: 18, color: Colors.grey),
+// //         ),
+// //       );
+// //     }
+    
+// //     switch (_viewMode) {
+// //       case ViewMode.grid:
+// //         return _buildGridView();
+// //       case ViewMode.list:
+// //         return _buildListView();
+// //       case ViewMode.quick:
+// //         return _buildQuickView();
+// //     }
+// //   }
+
+// //   Widget _buildAppBar() {
+// //     // Get user email
+// //     final userEmail = _authService.userEmail ?? 'user@example.com';
+    
+// //     return Container(
+// //       padding: const EdgeInsets.all(16),
+// //       color: Colors.white,
+// //       child: Row(
+// //         children: [
+// //           GestureDetector(
+// //             onTap: () => _showProfileDialog(userEmail),
+// //             child: Hero(
+// //               tag: 'logo',
+// //               child: Container(
+// //                 width: 50,
+// //                 height: 50,
+// //                 decoration: const BoxDecoration(shape: BoxShape.circle),
+// //                 child: ClipOval(
+// //                   child: Image.asset('assets/image.png', fit: BoxFit.cover),
+// //                 ),
+// //               ),
+// //             ),
+// //           ),
+// //           const SizedBox(width: 12),
+// //           Expanded(
+// //             child: Container(
+// //               height: 48,
+// //               decoration: BoxDecoration(
+// //                 color: Colors.grey[200],
+// //                 borderRadius: BorderRadius.circular(24),
+// //               ),
+// //               child: TextField(
+// //                 onChanged: (value) {
+// //                   setState(() {
+// //                     _searchQuery = value;
+// //                     _applyFilter();
+// //                   });
+// //                 },
+// //                 decoration: InputDecoration(
+// //                   hintText: 'Search',
+// //                   hintStyle: TextStyle(color: Colors.grey[400]),
+// //                   prefixIcon: Icon(Icons.search, color: Colors.grey[400]),
+// //                   border: InputBorder.none,
+// //                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+// //                 ),
+// //               ),
+// //             ),
+// //           ),
+// //           const SizedBox(width: 12),
+// //           _buildIconButton(Icons.refresh, _loadStoresProgressively),
+// //         ],
+// //       ),
+// //     );
+// //   }
+
+// //   void _showProfileDialog(String email) {
+// //     showDialog(
+// //       context: context,
+// //       builder: (context) => Dialog(
+// //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+// //         child: Container(
+// //           constraints: const BoxConstraints(maxWidth: 400),
+// //           padding: const EdgeInsets.all(24),
+// //           child: Column(
+// //             mainAxisSize: MainAxisSize.min,
+// //             children: [
+// //               Row(
+// //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+// //                 children: [
+// //                   const Text('Profile', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+// //                   IconButton(
+// //                     icon: const Icon(Icons.close),
+// //                     onPressed: () => Navigator.pop(context),
+// //                   ),
+// //                 ],
+// //               ),
+// //               const SizedBox(height: 24),
+// //               CircleAvatar(
+// //                 radius: 50,
+// //                 backgroundColor: Colors.grey[200],
+// //                 child: Icon(Icons.person, size: 50, color: Colors.grey[600]),
+// //               ),
+// //               const SizedBox(height: 16),
+// //               Text(
+// //                 email.split('@')[0],
+// //                 style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+// //               ),
+// //               const SizedBox(height: 8),
+// //               Text(
+// //                 email,
+// //                 style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+// //               ),
+// //               const SizedBox(height: 24),
+// //               ListTile(
+// //                 leading: Icon(Icons.logout, color: Colors.red),
+// //                 title: const Text('Logout', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w500)),
+// //                 trailing: Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[400]),
+// //                 onTap: _handleLogout,
+// //               ),
+// //             ],
+// //           ),
+// //         ),
+// //       ),
+// //     );
+// //   }
+
+// //   Future<void> _handleLogout() async {
+// //     Navigator.pop(context);
+    
+// //     final confirm = await showDialog<bool>(
+// //       context: context,
+// //       builder: (context) => AlertDialog(
+// //         title: const Text('Logout'),
+// //         content: const Text('Are you sure you want to logout?'),
+// //         actions: [
+// //           TextButton(
+// //             onPressed: () => Navigator.pop(context, false),
+// //             child: const Text('Cancel'),
+// //           ),
+// //           TextButton(
+// //             onPressed: () => Navigator.pop(context, true),
+// //             style: TextButton.styleFrom(foregroundColor: Colors.red),
+// //             child: const Text('Logout'),
+// //           ),
+// //         ],
+// //       ),
+// //     );
+
+// //     if (confirm == true) {
+// //       await _authService.logout();
+      
+// //       if (mounted) {
+// //         Navigator.pushReplacement(
+// //           context,
+// //           MaterialPageRoute(builder: (_) => const LoginScreen()),
+// //         );
+// //       }
+// //     }
+// //   }
+
+// //   Widget _buildIconButton(IconData icon, VoidCallback onTap) {
+// //     return GestureDetector(
+// //       onTap: onTap,
+// //       child: Container(
+// //         width: 48,
+// //         height: 48,
+// //         decoration: BoxDecoration(
+// //           color: Colors.grey[200],
+// //           shape: BoxShape.circle,
+// //         ),
+// //         child: RotationTransition(
+// //           turns: icon == Icons.refresh ? _refreshController : const AlwaysStoppedAnimation(0),
+// //           child: Icon(icon, color: Colors.grey[700]),
+// //         ),
+// //       ),
+// //     );
+// //   }
+
+// //   Widget _buildGridView() {
+// //     return GridView.builder(
+// //       padding: const EdgeInsets.all(12),
+// //       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+// //         crossAxisCount: 2,
+// //         childAspectRatio: 0.75,
+// //         crossAxisSpacing: 10,
+// //         mainAxisSpacing: 10,
+// //       ),
+// //       itemCount: _filteredStores.length,
+// //       itemBuilder: (context, index) {
+// //         return StoreCard(store: _filteredStores[index]);
+// //       },
+// //     );
+// //   }
+
+// //   Widget _buildListView() {
+// //     return ListView.builder(
+// //       padding: const EdgeInsets.all(16),
+// //       itemCount: _filteredStores.length,
+// //       itemBuilder: (context, index) {
+// //         return StoreListItem(store: _filteredStores[index], delay: index * 0.05);
+// //       },
+// //     );
+// //   }
+
+// //   Widget _buildQuickView() {
+// //     return ListView.builder(
+// //       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+// //       itemCount: _filteredStores.length,
+// //       itemBuilder: (context, index) {
+// //         final store = _filteredStores[index];
+// //         return Container(
+// //           margin: const EdgeInsets.only(bottom: 8),
+// //           padding: const EdgeInsets.all(12),
+// //           decoration: BoxDecoration(
+// //             color: Colors.white,
+// //             borderRadius: BorderRadius.circular(12),
+// //             border: Border.all(
+// //               color: _hasDevicesActive(store)
+// //                   ? AppTheme.activeGreen.withOpacity(0.3)
+// //                   : AppTheme.inactiveRed.withOpacity(0.3),
+// //               width: 2,
+// //             ),
+// //           ),
+// //           child: Row(
+// //             children: [
+// //               Expanded(
+// //                 child: Column(
+// //                   crossAxisAlignment: CrossAxisAlignment.start,
+// //                   children: [
+// //                     Text(store.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+// //                     const SizedBox(height: 4),
+// //                     Text(
+// //                       store.address,
+// //                       style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+// //                       maxLines: 1,
+// //                       overflow: TextOverflow.ellipsis,
+// //                     ),
+// //                   ],
+// //                 ),
+// //               ),
+// //               ...DeviceType.values.map((type) {
+// //                 final status = store.devices[type] ?? DeviceStatus.disabled;
+// //                 return Padding(
+// //                   padding: const EdgeInsets.only(left: 4),
+// //                   child: _buildQuickStatusIcon(status),
+// //                 );
+// //               }),
+// //             ],
+// //           ),
+// //         );
+// //       },
+// //     );
+// //   }
+
+// //   Widget _buildQuickStatusIcon(DeviceStatus status) {
+// //     Color iconColor = status == DeviceStatus.active 
+// //         ? Colors.green.shade700 
+// //         : status == DeviceStatus.inactive 
+// //             ? Colors.red.shade700 
+// //             : Colors.grey.shade400;
+
+// //     return Container(
+// //       width: 28,
+// //       height: 28,
+// //       decoration: BoxDecoration(
+// //         shape: BoxShape.circle,
+// //         color: iconColor.withOpacity(0.15),
+// //         border: Border.all(color: iconColor.withOpacity(0.3), width: 1.5),
+// //       ),
+// //       child: Icon(Icons.circle, size: 14, color: iconColor),
+// //     );
+// //   }
+
+// //   void _showFilterOptions() {
+// //     showModalBottomSheet(
+// //       context: context,
+// //       isScrollControlled: true,
+// //       shape: const RoundedRectangleBorder(
+// //         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+// //       ),
+// //       builder: (context) {
+// //         return Padding(
+// //           padding: const EdgeInsets.all(24),
+// //           child: Column(
+// //             crossAxisAlignment: CrossAxisAlignment.start,
+// //             mainAxisSize: MainAxisSize.min,
+// //             children: [
+// //               const Text('Filter Stores', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+// //               const SizedBox(height: 20),
+// //               _buildFilterOption(FilterMode.all, DeviceFilterMode.all, Icons.store, 'All Stores'),
+// //               _buildFilterOption(FilterMode.open, DeviceFilterMode.all, Icons.lock_open, 'Open Stores'),
+// //               _buildFilterOption(FilterMode.preparation, DeviceFilterMode.all, Icons.construction, 'Preparation Stores'),
+// //               _buildFilterOption(FilterMode.closed, DeviceFilterMode.all, Icons.lock, 'Closed Stores'),
+// //             ],
+// //           ),
+// //         );
+// //       },
+// //     );
+// //   }
+
+// //   Widget _buildFilterOption(FilterMode mode, DeviceFilterMode deviceMode, IconData icon, String label) {
+// //     final isSelected = _filterMode == mode && _deviceFilterMode == deviceMode;
+// //     return ListTile(
+// //       leading: Icon(icon, color: isSelected ? AppTheme.activeGreen : Colors.grey),
+// //       title: Text(
+// //         label,
+// //         style: TextStyle(
+// //           color: isSelected ? AppTheme.activeGreen : Colors.black,
+// //           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+// //         ),
+// //       ),
+// //       trailing: isSelected ? const Icon(Icons.check, color: AppTheme.activeGreen) : null,
+// //       onTap: () => _changeFilter(mode, deviceMode),
+// //     );
+// //   }
+
+// //   void _showSortOptions() {
+// //     showModalBottomSheet(
+// //       context: context,
+// //       shape: const RoundedRectangleBorder(
+// //         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+// //       ),
+// //       builder: (context) {
+// //         return Container(
+// //           padding: const EdgeInsets.all(24),
+// //           child: Column(
+// //             mainAxisSize: MainAxisSize.min,
+// //             crossAxisAlignment: CrossAxisAlignment.start,
+// //             children: [
+// //               const Text('View', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+// //               const SizedBox(height: 20),
+// //               _buildViewOption(ViewMode.grid, Icons.grid_view, 'Grid'),
+// //               _buildViewOption(ViewMode.list, Icons.view_list, 'List'),
+// //               _buildViewOption(ViewMode.quick, Icons.bolt, 'Quick'),
+// //             ],
+// //           ),
+// //         );
+// //       },
+// //     );
+// //   }
+
+// //   Widget _buildViewOption(ViewMode mode, IconData icon, String label) {
+// //     final isSelected = _viewMode == mode;
+// //     return ListTile(
+// //       leading: Icon(icon, color: isSelected ? AppTheme.activeGreen : Colors.grey),
+// //       title: Text(
+// //         label,
+// //         style: TextStyle(
+// //           color: isSelected ? AppTheme.activeGreen : Colors.black,
+// //           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+// //         ),
+// //       ),
+// //       onTap: () {
+// //         setState(() => _viewMode = mode);
+// //         Navigator.pop(context);
+// //       },
+// //     );
+// //   }
+// // }
+
+
+
+// ////original code home screen without project name
+// ///
+// ///// screens/home_screen.dart - FIXED NOTIFICATIONS
+// import 'dart:async';
+// import 'package:flutter/material.dart';
+// import 'package:connectivity_plus/connectivity_plus.dart';
+// import 'package:supportapp/screens/animated_emoji.dart';
+// import 'package:supportapp/screens/login_screen.dart';
+// import 'package:supportapp/screens/store_restart_screen.dart';
+// import 'package:supportapp/services/api_services.dart';
+// import 'package:supportapp/services/auth_service.dart';
+// import 'package:supportapp/widgets/stats_header.dart';
+// import 'package:supportapp/widgets/store_list_item.dart';
+// import 'package:supportapp/widgets/floating_chat_widget.dart';
+// import '../models/store_model.dart';
+// import '../utils/app_theme.dart';
+// import '../widgets/store_card.dart';
+// import 'notifications_screen.dart';
+
+// enum ViewMode { grid, list, quick }
+
+// enum FilterMode { all, open, openActive, openInactive, preparation, closed }
+
+// enum DeviceFilterMode { all, active, inactive }
+
+// enum SortMode { aToZ, zToA }
+
+// class HomeScreen extends StatefulWidget {
+//   const HomeScreen({super.key});
+
+//   @override
+//   State<HomeScreen> createState() => _HomeScreenState();
+// }
+
+// class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
+//   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+//   final ApiService _apiService = ApiService();
+//   final AuthService _authService = AuthService();
+
+//   final List<Store> _stores = [];
+//   final List<Storeproject> _storeprojectss = [];
+//   List<Store> _filteredStores = [];
+//   ViewMode _viewMode = ViewMode.grid;
+//   FilterMode _filterMode = FilterMode.all;
+//   DeviceFilterMode _deviceFilterMode = DeviceFilterMode.all;
+//   SortMode _sortMode = SortMode.aToZ;
+//   bool _isLoading = true;
+//   String _searchQuery = '';
+//   bool _isOnline = true;
+//   late Animation<double> _rotationAnimation;
+//   late AnimationController _refreshController;
+//   StreamSubscription<List<Store>>? _storesSubscription;
+//   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
+
+//   @override
+//   void initState() {
+//     super.initState();
+//     _refreshController = AnimationController(
+//       duration: const Duration(seconds: 1),
+//       vsync: this,
+//     );
+
+//     _rotationAnimation = CurvedAnimation(
+//       parent: _refreshController,
+//       curve: Curves.linear, // smooth continuous rotation
+//     );
+//     _checkConnectivity();
+//     _loadInitialData();
+//     _setupStoreListener();
+//   }
+
+//   @override
+//   void dispose() {
+//     _refreshController.dispose();
+//     _storesSubscription?.cancel();
+//     _connectivitySubscription?.cancel();
+//     _apiService.stopRealTimeUpdates();
+
+//     super.dispose();
+//   }
+
+//   void _checkConnectivity() {
+//     _connectivitySubscription = Connectivity().onConnectivityChanged.listen((
+//       results,
+//     ) {
+//       final isConnected =
+//           results.isNotEmpty && results.first != ConnectivityResult.none;
+
+//       if (_isOnline != isConnected) {
+//         setState(() => _isOnline = isConnected);
+
+//         if (!isConnected) {
+//           _showNoInternetDialog();
+//         } else {
+//           ScaffoldMessenger.of(context).showSnackBar(
+//             const SnackBar(
+//               content: Row(
+//                 children: [
+//                   Icon(Icons.wifi, color: Colors.white),
+//                   SizedBox(width: 12),
+//                   Text('Internet connection restored'),
+//                 ],
+//               ),
+//               backgroundColor: Colors.green,
+//               duration: Duration(seconds: 2),
+//             ),
+//           );
+//           _apiService.startRealTimeUpdates();
+//         }
+//       }
+//     });
+//   }
+
+//   void _showNoInternetDialog() {
+//     showDialog(
+//       context: context,
+//       barrierDismissible: false,
+//       builder: (context) => PopScope(
+//         canPop: false,
+//         child: AlertDialog(
+//           shape: RoundedRectangleBorder(
+//             borderRadius: BorderRadius.circular(20),
+//           ),
+//           content: Column(
+//             mainAxisSize: MainAxisSize.min,
+//             children: [
+//               Icon(Icons.wifi_off, size: 64, color: Colors.red.shade400),
+//               const SizedBox(height: 16),
+//               const Text(
+//                 'No Internet Connection',
+//                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+//               ),
+//               const SizedBox(height: 8),
+//               Text(
+//                 'Please check your internet connection',
+//                 textAlign: TextAlign.center,
+//                 style: TextStyle(color: Colors.grey[600]),
+//               ),
+//             ],
+//           ),
+//           actions: [
+//             TextButton(
+//               onPressed: () async {
+//                 final results = await Connectivity().checkConnectivity();
+//                 final isConnected =
+//                     results.isNotEmpty &&
+//                     results.first != ConnectivityResult.none;
+
+//                 if (isConnected && mounted) {
+//                   Navigator.pop(context);
+//                   _apiService.startRealTimeUpdates();
+//                 }
+//               },
+//               child: const Text('Retry'),
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+
+//   Future<void> _loadInitialData() async {
+//     setState(() => _isLoading = true);
+
+//     // // FIXED: Await notification loading
+//     // await _apiService.loadAllNotifications();
+//     // print(" Notifications loaded: ${_apiService.totalNotificationCount}");
+
+//     // Start store updates
+//     _startRealTimeUpdates();
+//   }
+
+//   void _startRealTimeUpdates() {
+//     _storesSubscription = _apiService.storesStream.listen(
+//       (stores) {
+//         if (!mounted) return;
+
+//         setState(() {
+//           _stores.clear();
+//           _stores.addAll(stores);
+//           _isLoading = false;
+//           _applyFilter();
+//         });
+//       },
+//       onError: (error) {
+//         if (mounted) {
+//           setState(() => _isLoading = false);
+//           ScaffoldMessenger.of(context).showSnackBar(
+//             SnackBar(
+//               content: Text('Error: $error'),
+//               backgroundColor: Colors.red,
+//             ),
+//           );
+//         }
+//       },
+//     );
+
+//     _apiService.startRealTimeUpdates();
+//   }
+
+//   void _applyFilter() {
+//     List<Store> tempStores;
+
+//     // Step 1: Filter based on main filter mode
+//     switch (_filterMode) {
+//       case FilterMode.all:
+//         tempStores = _stores;
+//         break;
+//       case FilterMode.open:
+//         tempStores = _stores
+//             .where((s) => s.status == StoreStatus.open)
+//             .toList();
+//         break;
+//       case FilterMode.openActive:
+//         tempStores = _stores
+//             .where(
+//               (s) => s.status == StoreStatus.open && _hasMainDevicesActive(s),
+//             )
+//             .toList();
+//         break;
+//       case FilterMode.openInactive:
+//         tempStores = _stores
+//             .where(
+//               (s) => s.status == StoreStatus.open && _hasMainDevicesInactive(s),
+//             )
+//             .toList();
+//         break;
+//       case FilterMode.preparation:
+//         tempStores = _stores
+//             .where((s) => s.status == StoreStatus.preparation)
+//             .toList();
+//         break;
+//       case FilterMode.closed:
+//         tempStores = _stores
+//             .where((s) => s.status == StoreStatus.closed)
+//             .toList();
+//         break;
+//     }
+
+//     // Step 2: Apply device filter only for preparation/closed/all (openActive/openInactive already filtered)
+//     if (_filterMode == FilterMode.all ||
+//         _filterMode == FilterMode.preparation ||
+//         _filterMode == FilterMode.closed ||
+//         _filterMode == FilterMode.open) {
+//       switch (_deviceFilterMode) {
+//         case DeviceFilterMode.all:
+//           _filteredStores = tempStores;
+//           break;
+//         case DeviceFilterMode.active:
+//           _filteredStores = tempStores
+//               .where((s) => _hasMainDevicesActive(s))
+//               .toList();
+//           break;
+//         case DeviceFilterMode.inactive:
+//           _filteredStores = tempStores
+//               .where((s) => _hasMainDevicesInactive(s))
+//               .toList();
+//           break;
+//       }
+//     } else {
+//       _filteredStores = tempStores; // openActive/openInactive already correct
+//     }
+
+//     // Step 3: Apply search filter
+//     if (_searchQuery.isNotEmpty) {
+//       _filteredStores = _filteredStores
+//           .where(
+//             (s) =>
+//                 s.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+//                 s.address.toLowerCase().contains(_searchQuery.toLowerCase()),
+//           )
+//           .toList();
+//     }
+
+//     // Step 4: Sort
+//     _applySort();
+//   }
+
+//   bool _hasMainDevicesActive(Store store) {
+//     if (store.allDeviceStatus != null) {
+//       return store.allDeviceStatus!.toLowerCase() == 'active';
+//     }
+//     return (store.devices[DeviceType.dc] == DeviceStatus.active) ||
+//         (store.devices[DeviceType.sm] == DeviceStatus.active) ||
+//         (store.devices[DeviceType.tv] == DeviceStatus.active);
+//   }
+
+//   bool _hasMainDevicesInactive(Store store) {
+//     if (store.allDeviceStatus != null) {
+//       return store.allDeviceStatus!.toLowerCase() == 'inactive';
+//     }
+//     return (store.devices[DeviceType.dc] == DeviceStatus.inactive) ||
+//         (store.devices[DeviceType.sm] == DeviceStatus.inactive) ||
+//         (store.devices[DeviceType.tv] == DeviceStatus.inactive);
+//   }
+
+//   void _applySort() {
+//     if (_sortMode == SortMode.aToZ) {
+//       _filteredStores.sort((a, b) => a.name.compareTo(b.name));
+//     } else {
+//       _filteredStores.sort((a, b) => b.name.compareTo(a.name));
+//     }
+//   }
+
+//   void _changeFilter(FilterMode mode) {
+//     setState(() {
+//       _filterMode = mode;
+//       _deviceFilterMode = DeviceFilterMode.all;
+//       _applyFilter();
+//     });
+//     Navigator.pop(context);
+//   }
+
+//   void _toggleSort() {
+//     setState(() {
+//       _sortMode = _sortMode == SortMode.aToZ ? SortMode.zToA : SortMode.aToZ;
+//       _applySort();
+//     });
+//   }
+
+//   // Dynamic stats based on filtered stores
+//   String get _totalCardLabel {
+//     switch (_filterMode) {
+//       case FilterMode.all:
+//         print("select filter mode select all ${FilterMode.all}");
+//         return 'All Stores';
+//       case FilterMode.open:
+//       case FilterMode.openActive:
+//       case FilterMode.openInactive:
+//         return 'Open Stores';
+//       case FilterMode.preparation:
+//         return 'Preparation';
+//       case FilterMode.closed:
+//         return 'Closed Stores';
+//     }
+//   }
+
+//   String _getFilterTitle() {
+//     switch (_filterMode) {
+//       case FilterMode.all:
+//         if (_deviceFilterMode == DeviceFilterMode.active) {
+//           return 'All Stores - Active Devices';
+//         }
+//         if (_deviceFilterMode == DeviceFilterMode.inactive) {
+//           return 'All Stores - Inactive Devices';
+//         }
+//         return 'All Stores';
+//       case FilterMode.open:
+//         if (_deviceFilterMode == DeviceFilterMode.active) {
+//           return 'Open Stores - Active Devices';
+//         }
+//         if (_deviceFilterMode == DeviceFilterMode.inactive) {
+//           return 'Open Stores - Inactive Devices';
+//         }
+//         return 'Open Stores';
+//       case FilterMode.openActive:
+//         return 'Open Stores - Active Devices';
+//       case FilterMode.openInactive:
+//         return 'Open Stores - Inactive Devices';
+//       case FilterMode.preparation:
+//         if (_deviceFilterMode == DeviceFilterMode.active) {
+//           return 'Preparation Stores - Active Devices';
+//         }
+//         if (_deviceFilterMode == DeviceFilterMode.inactive) {
+//           return 'Preparation Stores - Inactive Devices';
+//         }
+//         return 'Preparation Stores';
+//       case FilterMode.closed:
+//         if (_deviceFilterMode == DeviceFilterMode.active) {
+//           return 'Closed Stores - Active Devices';
+//         }
+//         if (_deviceFilterMode == DeviceFilterMode.inactive) {
+//           return 'Closed Stores - Inactive Devices';
+//         }
+//         return 'Closed Stores';
+//     }
+//   }
+
+//   // Add these helper methods to calculate correct counts:
+//   int _getActiveCountForFilter() {
+//     switch (_filterMode) {
+//       case FilterMode.all:
+//         return _stores.where((store) => _hasMainDevicesActive(store)).length;
+//       case FilterMode.open:
+//         return _stores
+//             .where(
+//               (store) =>
+//                   store.status == StoreStatus.open &&
+//                   _hasMainDevicesActive(store),
+//             )
+//             .length;
+//       case FilterMode.openActive:
+//         return _stores
+//             .where(
+//               (store) =>
+//                   store.status == StoreStatus.open &&
+//                   _hasMainDevicesActive(store),
+//             )
+//             .length;
+//       case FilterMode.openInactive:
+//         return _stores
+//             .where(
+//               (store) =>
+//                   store.status == StoreStatus.open &&
+//                   _hasMainDevicesActive(store),
+//             )
+//             .length;
+//       case FilterMode.preparation:
+//         return _stores
+//             .where(
+//               (store) =>
+//                   store.status == StoreStatus.preparation &&
+//                   _hasMainDevicesActive(store),
+//             )
+//             .length;
+//       case FilterMode.closed:
+//         return _stores
+//             .where(
+//               (store) =>
+//                   store.status == StoreStatus.closed &&
+//                   _hasMainDevicesActive(store),
+//             )
+//             .length;
+//     }
+//   }
+
+//   int _getInactiveCountForFilter() {
+//     switch (_filterMode) {
+//       case FilterMode.all:
+//         return _stores.where((store) => _hasMainDevicesInactive(store)).length;
+//       case FilterMode.open:
+//       case FilterMode.openActive:
+//       case FilterMode.openInactive:
+//         return _stores
+//             .where(
+//               (store) =>
+//                   store.status == StoreStatus.open &&
+//                   _hasMainDevicesInactive(store),
+//             )
+//             .length;
+//       case FilterMode.preparation:
+//         return _stores
+//             .where(
+//               (store) =>
+//                   store.status == StoreStatus.preparation &&
+//                   _hasMainDevicesInactive(store),
+//             )
+//             .length;
+//       case FilterMode.closed:
+//         return _stores
+//             .where(
+//               (store) =>
+//                   store.status == StoreStatus.closed &&
+//                   _hasMainDevicesInactive(store),
+//             )
+//             .length;
+//     }
+//   }
+
+//   // Update _handleStatCardTap to handle all filter modes correctly:
+//   void _handleStatCardTap(String cardType) {
+//     setState(() {
+//       switch (cardType) {
+//         case 'total':
+//           _deviceFilterMode = DeviceFilterMode.all;
+
+//           // Reset filter mode if currently in openActive/openInactive
+//           if (_filterMode == FilterMode.openActive ||
+//               _filterMode == FilterMode.openInactive) {
+//             _filterMode = FilterMode.open;
+//           }
+//           break;
+
+//         case 'active':
+//           if (_filterMode == FilterMode.all) {
+//             _deviceFilterMode = DeviceFilterMode.active;
+//           } else if (_filterMode == FilterMode.open ||
+//               _filterMode == FilterMode.openInactive) {
+//             _filterMode = FilterMode.openActive;
+//           } else if (_filterMode == FilterMode.preparation ||
+//               _filterMode == FilterMode.closed) {
+//             _deviceFilterMode = DeviceFilterMode.active;
+//           }
+//           break;
+
+//         case 'inactive':
+//           if (_filterMode == FilterMode.all) {
+//             _deviceFilterMode = DeviceFilterMode.inactive;
+//           } else if (_filterMode == FilterMode.open ||
+//               _filterMode == FilterMode.openActive) {
+//             _filterMode = FilterMode.openInactive;
+//           } else if (_filterMode == FilterMode.preparation ||
+//               _filterMode == FilterMode.closed) {
+//             _deviceFilterMode = DeviceFilterMode.inactive;
+//           }
+//           break;
+//       }
+
+//       _applyFilter();
+//     });
+//   }
+
+//   int _getTotalCountForFilter() {
+//     switch (_filterMode) {
+//       case FilterMode.all:
+//         return _stores.length;
+
+//       case FilterMode.open:
+//       case FilterMode.openActive:
+//       case FilterMode.openInactive:
+//         return _stores.where((s) => s.status == StoreStatus.open).length;
+
+//       case FilterMode.preparation:
+//         return _stores.where((s) => s.status == StoreStatus.preparation).length;
+
+//       case FilterMode.closed:
+//         return _stores.where((s) => s.status == StoreStatus.closed).length;
+//     }
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       key: _scaffoldKey,
+//       backgroundColor: Colors.grey[100],
+//       body: Stack(
+//         children: [
+//           SafeArea(
+//             child: Column(
+//               children: [
+//                 _buildAppBar(),
+//                 StatsHeader(
+//                   title: _getFilterTitle(),
+//                   totalStores: _getTotalCountForFilter(),
+//                   activeStores: _getActiveCountForFilter(),
+//                   inactiveStores: _getInactiveCountForFilter(),
+//                   onSort: _showSortOptions,
+//                   isAtoZ: _sortMode == SortMode.aToZ,
+//                   onSortToggle: _toggleSort,
+//                   onFilterTap: _showFilterOptions,
+//                   onStatCardTap: _handleStatCardTap,
+//                   totalLabel: _totalCardLabel,
+//                 ),
+
+//                 Expanded(child: _buildContent()),
+//               ],
+//             ),
+//           ),
+//           const FloatingChatWidget(),
+//         ],
+//       ),
+//     );
+//   }
+
+//   void _showSortOptions() {
+//     showModalBottomSheet(
+//       context: context,
+//       shape: const RoundedRectangleBorder(
+//         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+//       ),
+//       builder: (context) => Container(
+//         padding: const EdgeInsets.all(24),
+//         child: Column(
+//           mainAxisSize: MainAxisSize.min,
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             const Text(
+//               'View',
+//               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+//             ),
+//             const SizedBox(height: 20),
+//             _buildViewOption(ViewMode.grid, Icons.grid_view, 'Grid'),
+//             _buildViewOption(ViewMode.list, Icons.view_list, 'List'),
+//             _buildViewOption(ViewMode.quick, Icons.bolt, 'Quick'),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+
+//   Widget _buildViewOption(ViewMode mode, IconData icon, String label) {
+//     final isSelected = _viewMode == mode;
+//     return ListTile(
+//       leading: Icon(
+//         icon,
+//         color: isSelected ? AppTheme.activeGreen : Colors.grey,
+//       ),
+//       title: Text(
+//         label,
+//         style: TextStyle(
+//           color: isSelected ? AppTheme.activeGreen : Colors.black,
+//           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+//         ),
+//       ),
+//       onTap: () {
+//         setState(() => _viewMode = mode);
+//         Navigator.pop(context);
+//       },
+//     );
+//   }
+
+//   Widget _buildContent() {
+//     if (_isLoading) return _buildLoader();
+//     if (_filteredStores.isEmpty) return _buildEmptyState();
+
+//     switch (_viewMode) {
+//       case ViewMode.grid:
+//         return _buildResponsiveGridView();
+//       case ViewMode.list:
+//         return _buildAnimatedListView();
+//       case ViewMode.quick:
+//         return _buildAnimatedQuickView();
+//     }
+//   }
+
+//   Widget _buildResponsiveGridView() {
+//     return LayoutBuilder(
+//       builder: (context, constraints) {
+//         final width = constraints.maxWidth;
+//         int crossAxisCount;
+//         double childAspectRatio;
+//         if (width > 1400) {
+//           crossAxisCount = 5;
+//           childAspectRatio = 1.4;
+//         } else if (width > 1200) {
+//           crossAxisCount = 5;
+//           childAspectRatio = 1.7; // Slightly adjusted
+//         } else if (width > 900) {
+//           crossAxisCount = 3;
+//           childAspectRatio = 1.5;
+//         } else if (width > 600) {
+//           crossAxisCount = 2;
+//           childAspectRatio = 1.9;
+//         } else if (width > 400) {
+//           crossAxisCount = 2;
+//           childAspectRatio = 1.2; // Better for mobile
+//         } else {
+//           crossAxisCount = 2; // Single column for very small screens
+//           childAspectRatio = 1.1;
+//         }
+
+//         return GridView.builder(
+//           padding: const EdgeInsets.all(8),
+//           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+//             crossAxisCount: crossAxisCount,
+//             mainAxisSpacing: 8,
+//             crossAxisSpacing: 8,
+//             childAspectRatio: childAspectRatio,
+//           ),
+//           itemCount: _filteredStores.length,
+//           itemBuilder: (context, index) {
+//             return TweenAnimationBuilder<double>(
+//               tween: Tween(begin: 0.0, end: 1.0),
+//               duration: Duration(milliseconds: 300 + (index * 50)),
+//               curve: Curves.easeOutCubic,
+//               builder: (context, value, child) {
+//                 return Opacity(
+//                   opacity: value,
+//                   child: Transform.scale(scale: value, child: child),
+//                 );
+//               },
+//               child: StoreCard(store: _filteredStores[index]),
+//             );
+//           },
+//         );
+//       },
+//     );
+//   }
+
+//   Widget _buildAnimatedListView() {
+//     return ListView.builder(
+//       padding: const EdgeInsets.all(16),
+//       itemCount: _filteredStores.length,
+//       itemBuilder: (context, index) {
+//         return StoreListItem(
+//           store: _filteredStores[index],
+//           delay: index * 0.05,
+//         );
+//       },
+//     );
+//   }
+
+//   // In HomeScreen class, add a listener method:
+//   void _setupStoreListener() {
+//     _storesSubscription = _apiService.storesStream.listen(
+//       (stores) {
+//         if (!mounted) return;
+
+//         setState(() {
+//           _stores.clear();
+//           _stores.addAll(stores);
+//           _isLoading = false;
+//           _applyFilter();
+//         });
+
+//         // Refresh notification counts from cache
+//         _refreshNotificationCounts();
+//       },
+//       onError: (error) {
+//         if (mounted) {
+//           setState(() => _isLoading = false);
+//           ScaffoldMessenger.of(context).showSnackBar(
+//             SnackBar(
+//               content: Text('Error: $error'),
+//               backgroundColor: Colors.red,
+//             ),
+//           );
+//         }
+//       },
+//     );
+//   }
+
+//   void _refreshNotificationCounts() {
+//     for (final store in _stores) {
+//       final count = _apiService.getNotificationCountForStore(store.id);
+//       // Find store in filtered list and update if count changed
+//       final filteredIndex = _filteredStores.indexWhere((s) => s.id == store.id);
+//       if (filteredIndex != -1 &&
+//           _filteredStores[filteredIndex].notificationCount != count) {
+//         setState(() {
+//           _filteredStores[filteredIndex] = _filteredStores[filteredIndex]
+//               .copyWith(notificationCount: count);
+//         });
+//       }
+//     }
+//   }
+
+//   Widget _buildAnimatedQuickView() {
+//     return ListView.builder(
+//       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+//       itemCount: _filteredStores.length,
+//       itemBuilder: (context, index) {
+//         final store = _filteredStores[index];
+
+//         return Container(
+//           margin: const EdgeInsets.only(bottom: 8),
+//           child: ClipRRect(
+//             borderRadius: BorderRadius.circular(25),
+//             child: TweenAnimationBuilder<double>(
+//               tween: Tween(begin: -100.0, end: 0.0),
+//               duration: Duration(milliseconds: 300 + (index * 30)),
+//               curve: Curves.easeOutCubic,
+//               builder: (context, value, child) {
+//                 return Transform.translate(
+//                   offset: Offset(value, 0),
+//                   child: Opacity(
+//                     opacity: value == 0 ? 1.0 : (value + 100) / 100,
+//                     child: child,
+//                   ),
+//                 );
+//               },
+//               child: _buildQuickViewCard(store), // Card with store name inside
+//             ),
+//           ),
+//         );
+//       },
+//     );
+//   }
+
+//   Widget _buildQuickViewCard(Store store) {
+//     // Get background color based on device status
+//     Color cardColor;
+//     if (store.allDeviceStatus != null) {
+//       final status = store.allDeviceStatus!.toLowerCase();
+//       cardColor = status == 'active'
+//           ? const Color(0xFF90EE90)
+//           : const Color(0xFFFFCDD2);
+//     } else {
+//       cardColor = _hasMainDevicesActive(store)
+//           ? const Color(0xFF90EE90)
+//           : const Color(0xFFFFCDD2);
+//     }
+
+//     return InkWell(
+//       onTap: () {
+//         Navigator.push(
+//           context,
+//           MaterialPageRoute(builder: (_) => StoreRestartScreen(store: store)),
+//         );
+//       },
+//       child: Container(
+//         decoration: BoxDecoration(color: cardColor),
+//         child: Padding(
+//           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+//           child: Row(
+//             children: [
+//               // Store name LEFT SIDE
+//               SizedBox(
+//                 width: MediaQuery.of(context).size.width * 0.4,
+//                 child: Text(
+//                   store.name,
+//                   style: const TextStyle(
+//                     fontSize: 16,
+//                     fontWeight: FontWeight.w600,
+//                     color: Colors.black87,
+//                   ),
+//                   textAlign: TextAlign.start,
+//                   maxLines: 4,
+//                   overflow: TextOverflow.ellipsis,
+//                 ),
+//               ),
+
+//               // Emoji section
+//               Expanded(
+//                 flex: 5,
+//                 child: Container(
+//                   padding: const EdgeInsets.only(left: 12),
+//                   child: Wrap(
+//                     spacing: 10,
+//                     runSpacing: 2,
+//                     alignment: WrapAlignment.end,
+//                     children: DeviceType.values.map((type) {
+//                       final status =
+//                           store.devices[type] ?? DeviceStatus.disabled;
+//                       return Column(
+//                         mainAxisSize: MainAxisSize.min,
+//                         children: [
+//                           Container(
+//                             width: 40,
+//                             height: 40,
+//                             decoration: BoxDecoration(
+//                               color: Colors.white.withOpacity(0.75),
+//                               shape: BoxShape.circle,
+//                             ),
+//                             child: Center(child: AnimatedEmoji(status: status)),
+//                           ),
+//                           const SizedBox(height: 4),
+//                           Text(
+//                             type.name.toUpperCase(),
+//                             style: const TextStyle(
+//                               fontSize: 10,
+//                               fontWeight: FontWeight.bold,
+//                             ),
+//                           ),
+//                         ],
+//                       );
+//                     }).toList(),
+//                   ),
+//                 ),
+//               ),
+//             ],
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+
+//   Widget _buildLoader() {
+//     return Center(
+//       child: Column(
+//         mainAxisAlignment: MainAxisAlignment.center,
+//         children: [
+//           const CircularProgressIndicator(
+//             valueColor: AlwaysStoppedAnimation<Color>(Colors.green),
+//           ),
+//           const SizedBox(height: 16),
+//           Text(
+//             'Loading stores...',
+//             style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+
+//   Widget _buildEmptyState() {
+//     return const Center(
+//       child: Text(
+//         'No Matching Store!!!',
+//         style: TextStyle(fontSize: 18, color: Colors.grey),
+//       ),
+//     );
+//   }
+
+//   Widget _buildAppBar() {
+//     final userEmail = _authService.userEmail ?? 'user@example.com';
+//     // final totalNotifications = _apiService.totalNotificationCount;
+//     ///  store name
+//   final projectNames = _storeprojectss.isNotEmpty 
+//       ? _storeprojectss.map((project) => project.name).toList()
+//       : ['Store Tech', 'Tanlux', '24sju'];
+//     return Container(
+//       padding: const EdgeInsets.all(16),
+//       color: Colors.white,
+//       child: Row(
+//         children: [
+//           GestureDetector(
+//             onTap: () => _showProfileDialog(userEmail),
+//             child: Hero(
+//               tag: 'logo',
+//               child: Container(
+//                 width: 50,
+//                 height: 50,
+//                 decoration: const BoxDecoration(shape: BoxShape.circle),
+//                 child: ClipOval(
+//                   child: Image.asset('assets/image.png', fit: BoxFit.cover),
+//                 ),
+//               ),
+//             ),
+//           ),
+//           // const SizedBox(width: 12), -----  original code
+//           ///storelistheader code start
+//           const SizedBox(width: 8),
+
+//            // Previous Arrow Button
+//             GestureDetector(
+//               onTap: () {
+//                 setState(() {
+//                   _currentStoreIndex = (_currentStoreIndex - 1) % projectNames.length;
+//                   if (_currentStoreIndex < 0) {
+//                     _currentStoreIndex = projectNames.length - 1;
+//                   }
+//                 });
+//               },
+//               child: Container(
+//                 width: 40,
+//                 height: 40,
+//                 decoration: BoxDecoration(
+//                   color: Colors.grey[200],
+//                   shape: BoxShape.circle,
+//                 ),
+//                 child: const Icon(
+//                   Icons.arrow_back_ios_new, 
+//                   size: 18, 
+//                   color: Colors.black87,
+//                 ),
+//               ),
+//             ),
+//             const SizedBox(width: 8),
+//           const SizedBox(width: 8),
+//            // Store/Project Name Display (Changes on arrow click)
+//             Expanded(
+//               child: Container(
+//                 height: 48,
+//                 decoration: BoxDecoration(
+//                   color: Colors.black87,
+//                   borderRadius: BorderRadius.circular(24),
+//                   boxShadow: [
+//                     BoxShadow(
+//                       color: Colors.black.withOpacity(0.1),
+//                       blurRadius: 8,
+//                       offset: const Offset(0, 2),
+//                     ),
+//                   ],
+//                 ),
+//                 child: Center(
+//                   child: Text(
+//                     projectNames[_currentStoreIndex],
+//                     style: const TextStyle(
+//                       color: Colors.white,
+//                       fontWeight: FontWeight.bold,
+//                       fontSize: 16,
+//                     ),
+//                     textAlign: TextAlign.center,
+//                     maxLines: 1,
+//                     overflow: TextOverflow.ellipsis,
+//                   ),
+//                 ),
+//               ),
+//             ),
+//             const SizedBox(width: 8),
+
+//             // Next Arrow Button
+//             GestureDetector(
+//               onTap: () {
+//                 setState(() {
+//                   _currentStoreIndex = (_currentStoreIndex + 1) % projectNames.length;
+//                 });
+//               },
+//               child: Container(
+//                 width: 40,
+//                 height: 40,
+//                 decoration: BoxDecoration(
+//                   color: Colors.grey[200],
+//                   shape: BoxShape.circle,
+//                 ),
+//                 child: const Icon(
+//                   Icons.arrow_forward_ios, 
+//                   size: 18, 
+//                   color: Colors.black87,
+//                 ),
+//               ),
+//             ),
+//             const SizedBox(width: 8),
+//  // Notification Icon
+//             _buildIconButton(
+//               Icons.notifications,
+//               () {
+//                 Navigator.push(
+//                   context,
+//                   MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+//                 );
+//               },
+//             ),
+//           ],
+//         ),
+//          const SizedBox(height: 12),
+//            Row(
+//           children: [
+//           Expanded(
+//             child: Container(
+//               height: 48,
+//               decoration: BoxDecoration(
+//                 color: Colors.grey[200],
+//                 borderRadius: BorderRadius.circular(24),
+//               ),
+//               child: TextField(
+//                 onChanged: (value) {
+//                   setState(() {
+//                     _searchQuery = value;
+//                     _applyFilter();
+//                   });
+//                 },
+//                 decoration: InputDecoration(
+//                   hintText: 'Search',
+//                   hintStyle: TextStyle(color: Colors.grey[400]),
+//                   prefixIcon: Icon(Icons.search, color: Colors.grey[400]),
+//                   border: InputBorder.none,
+//                   contentPadding: const EdgeInsets.symmetric(
+//                     horizontal: 16,
+//                     vertical: 12,
+//                   ),
+//                 ),
+//               ),
+//             ),
+//           ),
+//           const SizedBox(width: 12),
+//           _buildIconButton(Icons.refresh, () async {
+//             _refreshController.forward(from: 0);
+
+//             _apiService.startRealTimeUpdates();
+//             _refreshNotificationCounts();
+//             setState(() {});
+//           }, animate: true),
+//           ],
+           
+//           // const SizedBox(width: 5),
+//           // _buildIconButton(
+//           //   Icons.notifications,
+//           //   () {
+//           //     Navigator.push(
+//           //       context,
+//           //       MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+//           //     );
+//           //   },
+//             // badge: totalNotifications > 0 ? totalNotifications.toString() : null,
+//           ),
+//         ],
+    
+//       ),
+//     );
+//   }
+
+//   Widget _buildIconButton(
+//     IconData icon,
+//     VoidCallback onTap, {
+//     String? badge,
+//     bool animate = false,
+//   }) {
+//     Widget btn = GestureDetector(
+//       onTap: onTap,
+//       child: Container(
+//         width: 45,
+//         height: 45,
+//         decoration: BoxDecoration(
+//           color: Colors.grey[200],
+//           shape: BoxShape.circle,
+//         ),
+//         child: Icon(icon, color: Colors.black87),
+//       ),
+//     );
+
+//     // Apply rotation animation ONLY when needed
+//     if (animate) {
+//       btn = RotationTransition(turns: _rotationAnimation, child: btn);
+//     }
+
+//     return Stack(
+//       children: [
+//         btn,
+//         if (badge != null)
+//           Positioned(
+//             right: 0,
+//             top: 0,
+//             child: CircleAvatar(
+//               radius: 10,
+//               backgroundColor: Colors.red,
+//               child: Text(
+//                 badge,
+//                 style: const TextStyle(fontSize: 12, color: Colors.white),
+//               ),
+//             ),
+//           ),
+//       ],
+//     );
+//   }
+
+//   void _showProfileDialog(String email) {
+//     showDialog(
+//       context: context,
+//       builder: (context) => Dialog(
+//         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+//         child: Container(
+//           constraints: const BoxConstraints(maxWidth: 400),
+//           padding: const EdgeInsets.all(24),
+//           child: Column(
+//             mainAxisSize: MainAxisSize.min,
+//             children: [
+//               Row(
+//                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                 children: [
+//                   const Text(
+//                     'Profile',
+//                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+//                   ),
+//                   IconButton(
+//                     icon: const Icon(Icons.close),
+//                     onPressed: () => Navigator.pop(context),
+//                   ),
+//                 ],
+//               ),
+//               const SizedBox(height: 24),
+//               CircleAvatar(
+//                 radius: 50,
+//                 backgroundColor: Colors.grey[200],
+//                 child: Icon(Icons.person, size: 50, color: Colors.grey[600]),
+//               ),
+//               const SizedBox(height: 16),
+//               Text(
+//                 email.split('@')[0],
+//                 style: const TextStyle(
+//                   fontSize: 20,
+//                   fontWeight: FontWeight.bold,
+//                 ),
+//               ),
+//               const SizedBox(height: 8),
+//               Text(
+//                 email,
+//                 style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+//               ),
+//               const SizedBox(height: 24),
+//               ListTile(
+//                 leading: const Icon(Icons.logout, color: Colors.red),
+//                 title: const Text(
+//                   'Logout',
+//                   style: TextStyle(
+//                     color: Colors.red,
+//                     fontWeight: FontWeight.w500,
+//                   ),
+//                 ),
+//                 trailing: Icon(
+//                   Icons.arrow_forward_ios,
+//                   size: 16,
+//                   color: Colors.grey[400],
+//                 ),
+//                 onTap: _handleLogout,
+//               ),
+//             ],
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+
+//   Future<void> _handleLogout() async {
+//     Navigator.pop(context);
+
+//     final confirm = await showDialog<bool>(
+//       context: context,
+//       builder: (context) => AlertDialog(
+//         title: const Text('Logout'),
+//         content: const Text('Are you sure you want to logout?'),
+//         actions: [
+//           TextButton(
+//             onPressed: () => Navigator.pop(context, false),
+//             child: const Text('Cancel'),
+//           ),
+//           TextButton(
+//             onPressed: () => Navigator.pop(context, true),
+//             style: TextButton.styleFrom(foregroundColor: Colors.red),
+//             child: const Text('Logout'),
+//           ),
+//         ],
+//       ),
+//     );
+
+//     if (confirm == true) {
+//       await _authService.logout();
+
+//       if (mounted) {
+//         Navigator.pushReplacement(
+//           context,
+//           MaterialPageRoute(builder: (_) => const LoginScreen()),
+//         );
+//       }
+//     }
+//   }
+
+//   void _showFilterOptions() {
+//     showModalBottomSheet(
+//       context: context,
+//       isScrollControlled: true,
+//       shape: const RoundedRectangleBorder(
+//         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+//       ),
+//       builder: (context) => Padding(
+//         padding: const EdgeInsets.all(24),
+//         child: SingleChildScrollView(
+//           child: Column(
+//             crossAxisAlignment: CrossAxisAlignment.start,
+//             mainAxisSize: MainAxisSize.min,
+//             children: [
+//               const Text(
+//                 'Filter Stores',
+//                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+//               ),
+//               const SizedBox(height: 20),
+//               _buildFilterOption(FilterMode.all, Icons.store, 'All Stores'),
+//               _buildFilterOption(
+//                 FilterMode.open,
+//                 Icons.lock_open,
+//                 'Open Stores',
+//               ),
+//               _buildFilterOption(
+//                 FilterMode.openActive,
+//                 Icons.sentiment_satisfied,
+//                 'Open Stores - Active Devices',
+//               ),
+//               _buildFilterOption(
+//                 FilterMode.openInactive,
+//                 Icons.sentiment_dissatisfied,
+//                 'Open Stores - Inactive Devices',
+//               ),
+//               _buildFilterOption(
+//                 FilterMode.preparation,
+//                 Icons.construction,
+//                 'Preparation Stores',
+//               ),
+//               _buildFilterOption(
+//                 FilterMode.closed,
+//                 Icons.lock,
+//                 'Closed Stores',
+//               ),
+//               const SizedBox(height: 20),
+//             ],
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+
+//   Widget _buildFilterOption(FilterMode mode, IconData icon, String label) {
+//     final isSelected = _filterMode == mode;
+//     return ListTile(
+//       leading: Icon(
+//         icon,
+//         color: isSelected ? AppTheme.activeGreen : Colors.grey,
+//       ),
+//       title: Text(
+//         label,
+//         style: TextStyle(
+//           color: isSelected ? AppTheme.activeGreen : Colors.black,
+//           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+//         ),
+//       ),
+//       trailing: isSelected
+//           ? const Icon(Icons.check, color: AppTheme.activeGreen)
+//           : null,
+//       onTap: () => _changeFilter(mode),
+//     );
+//   }
+// }
